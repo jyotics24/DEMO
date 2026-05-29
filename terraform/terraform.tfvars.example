@@ -1,0 +1,19 @@
+# Copy this file to terraform.tfvars and update values as needed
+# Example: cp terraform.tfvars.example terraform.tfvars
+
+aws_region = "us-east-1"
+
+# IMPORTANT: Change this to a globally unique name before running terraform apply
+bucket_name = "your-unique-bucket-name-12345"
+
+environment = "Dev"
+
+tags = {
+  Name       = "CI-CD-S3-Bucket"
+  Environment = "Dev"
+  ManagedBy  = "Terraform"
+  Project    = "Docker-Terraform-CICD"
+}
+
+enable_versioning = true
+enable_encryption = true

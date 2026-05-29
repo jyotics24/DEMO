@@ -129,15 +129,20 @@ It automates infrastructure provisioning and application deployment using indust
 
 ```
 docker-terraform-cicd/
-├── terraform/          # Infrastructure configuration files
-│   ├── main.tf
-│   ├── variables.tf
-│   └── outputs.tf
-├── REQUIRED-SOFTWARE/  # Prerequisites and setup docs
-├── Dockerfile          # Application container definition
-├── Jenkinsfile         # CI/CD pipeline configuration
-├── test.py             # Sample Python application
-└── README.md
+├── terraform/                    # Infrastructure configuration files
+│   ├── main.tf                  # Terraform main configuration
+│   ├── variables.tf             # Input variables
+│   ├── outputs.tf               # Output values
+│   └── terraform.tfvars.example # Example variables file
+├── REQUIRED-SOFTWARE/           # Prerequisites and setup documentation
+│   ├── SETUP.md                # Detailed setup instructions
+│   └── README.md               # Quick reference
+├── Dockerfile                   # Multi-stage Docker image
+├── Jenkinsfile                  # Jenkins CI/CD pipeline configuration
+├── requirements.txt             # Python dependencies
+├── test.py                      # Flask web application
+├── .gitignore                   # Git ignore rules
+└── README.md                    # This file
 ```
 
 ---
@@ -154,32 +159,85 @@ git push → GitHub webhook → Jenkins triggered
 
 ## How to Run
 
-**Prerequisites:** AWS CLI configured, Terraform installed, Docker installed, Jenkins running
+**Prerequisites:** See [REQUIRED-SOFTWARE/SETUP.md](./REQUIRED-SOFTWARE/SETUP.md) for complete setup guide.
 
+### 1. Clone the Repository
 ```bash
-# Clone the repository
 git clone https://github.com/jyotics24/docker-terraform-cicd.git
 cd docker-terraform-cicd
+```
 
-# Initialize Terraform
+### 2. Configure AWS Credentials
+```bash
+aws configure
+# Enter your AWS Access Key ID and Secret Access Key
+```
+
+### 3. Set Up Terraform Variables
+```bash
+cd terraform
+cp terraform.tfvars.example terraform.tfvars
+# Edit terraform.tfvars and change bucket_name to a globally unique name
+```
+
+### 4. Initialize and Deploy Infrastructure
+```bash
 terraform init
+terraform plan    # Preview changes
+terraform apply   # Deploy infrastructure
+cd ..
+```
 
-# Preview infrastructure changes
-terraform plan
-
-# Provision infrastructure
-terraform apply
-
-# Build Docker image locally
+### 5. Build Docker Image
+```bash
 docker build -t myapp:latest .
+```
 
-# Run container locally to test
+### 6. Test Application Locally
+```bash
+# Run the application
 docker run -p 8080:8080 myapp:latest
+
+# In another terminal, test the endpoints:
+curl http://localhost:8080              # Home endpoint
+curl http://localhost:8080/health       # Health check
+curl http://localhost:8080/info         # Application info
+```
+
+### 7. Push to Docker Registry (Optional)
+```bash
+docker tag myapp:latest <your-docker-hub-username>/myapp:latest
+docker login
+docker push <your-docker-hub-username>/myapp:latest
+```
+
+## Application Endpoints
+
+The Flask application provides the following REST API endpoints:
+
+| Endpoint | Method | Description | Response |
+|----------|--------|-------------|----------|
+| `/` | GET | Home endpoint | App status and hostname |
+| `/health` | GET | Health check for load balancer | `{"status": "healthy"}` |
+| `/info` | GET | Application metadata | App name, version, container ID |
+
+### Example Requests
+
+```bash
+# Home endpoint
+curl http://localhost:8080/
+# Response: {"status": "success", "message": "...", "hostname": "...", "environment": "..."}
+
+# Health check
+curl http://localhost:8080/health
+# Response: {"status": "healthy"}
+
+# Application info
+curl http://localhost:8080/info
+# Response: {"app_name": "Docker-Terraform-CICD-App", "version": "1.0.0", ...}
 ```
 
 ---
-
-## Objective
 
 To implement end-to-end CI/CD automation using Infrastructure as Code and container-based deployment,
 reflecting hands-on experience with real-world DevOps tools and production workflows.
